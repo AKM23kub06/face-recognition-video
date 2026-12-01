@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FaceTrace: find known faces in video</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="logo">◉</span> FaceTrace</div>
+    <nav>
+      <button class="tab active" data-tab="people">1. Known people</button>
+      <button class="tab" data-tab="video">2. Analyze video</button>
+      <button class="tab" data-tab="photo">Check a photo</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- PEOPLE -->
+    <section id="people" class="panel active">
+      <div class="intro">
+        <h1>Who should we look for?</h1>
+        <p>Add a person and upload 2–5 clear photos of their face. More photos with different angles and lighting give better recognition.</p>
+      </div>
+      <form id="person-form" class="card form">
+        <label>Name <input name="name" required maxlength="60" placeholder="e.g. Arina"></label>
+        <label class="drop" id="person-drop">
+          <input type="file" name="files" accept="image/*" multiple required>
+          <span>Drop photos here or <u>browse</u></span>
+          <small id="person-files">No files selected</small>
+        </label>
+        <button type="submit" class="primary">Add person</button>
+        <div id="person-msg" class="msg"></div>
+      </form>
+      <div id="people-grid" class="grid"></div>
+    </section>
+
+    <!-- VIDEO -->
+    <section id="video" class="panel">
+      <div class="intro">
+        <h1>Find them in a video</h1>
+        <p>Upload a video. Every face is detected, compared with your known people and tracked across frames. You get an annotated video and a timeline showing who appears when.</p>
+      </div>
+      <form id="video-form" class="card form">
+        <label class="drop" id="video-drop">
+          <input type="file" name="file" accept="video/*" required>
+          <span>Drop a video here or <u>browse</u></span>
+          <small id="video-file">MP4, MOV, AVI, MKV, WEBM · up to 300 MB</small>
+        </label>
+        <div class="row">
+          <label>Match threshold <b id="thr-val">0.36</b>
+            <input type="range" name="threshold" min="0.25" max="0.6" step="0.01" value="0.363">
+            <small>Lower = more matches but more mistakes</small>
+          </label>
+          <label>Frames analysed per second <b id="fps-val">6</b>
+            <input type="range" name="analyze_fps" min="1" max="15" step="1" value="6">
+            <small>Higher = more precise but slower</small>
+          </label>
+        </div>
+        <button type="submit" class="primary">Analyze video</button>
+        <div id="video-msg" class="msg"></div>
+        <div id="progress" class="progress hidden"><div></div><span>0%</span></div>
+      </form>
+
+      <div id="video-result" class="hidden">
+        <div class="result-layout">
+          <video id="player" controls playsinline></video>
+          <div class="card summary" id="summary"></div>
+        </div>
+        <div class="card">
+          <h3>Timeline <small>click a bar to jump there</small></h3>
+          <div id="timeline"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHOTO -->
+    <section id="photo" class="panel">
+      <div class="intro">
+        <h1>Check a single photo</h1>
+        <p>A quick way to test recognition before running a whole video.</p>
+      </div>
+      <form id="photo-form" class="card form">
+        <label class="drop">
+          <input type="file" name="file" accept="image/*" required>
+          <span>Drop a photo here or <u>browse</u></span>
+          <small id="photo-file">JPG, PNG</small>
+        </label>
+        <button type="submit" class="primary">Recognize</button>
+        <div id="photo-msg" class="msg"></div>
+      </form>
+      <div id="photo-result" class="hidden result-layout">
+        <img id="photo-img" alt="Recognition result">
+        <div class="card summary" id="photo-summary"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Runs locally · OpenCV YuNet + SFace · FastAPI. Use only with the consent of the people in your videos.</footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>
